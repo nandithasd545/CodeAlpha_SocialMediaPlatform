@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}
+Discover People | Connectly
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-9">
+        <div class="card content-card mb-4">
+            <div class="card-body p-4">
+                <h2 class="fw-bold">
+                    Discover people
+                </h2>
+
+                <p class="text-muted">
+                    Search users by username, name, bio or location.
+                </p>
+
+                <form method="get">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            name="q"
+                            value="{{ query }}"
+                            class="form-control"
+                            placeholder="Search people..."
+                        >
+
+                        <button
+                            class="btn btn-dark"
+                            type="submit"
+                        >
+                            Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% for user_item in users %}
+            <div class="card content-card mb-3">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3">
+                        {% if user_item.profile.avatar %}
+                            <img
+                                src="{{ user_item.profile.avatar.url }}"
+                                alt="{{ user_item.profile.public_name }}"
+                                class="avatar-small"
+                            >
+                        {% else %}
+                            <div class="avatar-small-placeholder">
+                                {{ user_item.profile.public_name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+
+                        <div class="flex-grow-1">
+                            <h5 class="fw-bold mb-1">
+                                <a
+                                    href="{% url 'accounts:profile_detail' user_item.username %}"
+                                    class="text-decoration-none text-dark"
+                                >
+                                    {{ user_item.profile.public_name }}
+                                </a>
+                            </h5>
+
+                            <p class="text-muted mb-1">
+                                @{{ user_item.username }}
+                            </p>
+
+                            {% if user_item.profile.bio %}
+                                <p class="mb-1">
+                                    {{ user_item.profile.bio|truncatechars:120 }}
+                                </p>
+                            {% endif %}
+
+                            {% if user_item.profile.location %}
+                                <p class="text-muted small mb-0">
+                                    {{ user_item.profile.location }}
+                                </p>
+                            {% endif %}
+                        </div>
+
+                        <form
+                            method="post"
+                            action="{% url 'relationships:toggle_follow' user_item.username %}"
+                        >
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="next"
+                                value="{{ request.get_full_path }}"
+                            >
+
+                            <button
+                                class="btn {% if user_item.id in following_ids %}btn-outline-dark{% else %}btn-dark{% endif %}"
+                                type="submit"
+                            >
+                                {% if user_item.id in following_ids %}
+                                    Unfollow
+                                {% else %}
+                                    Follow
+                                {% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card content-card">
+                <div class="card-body p-4 text-center">
+                    <h5 class="fw-bold">
+                        No users found
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Try another search keyword.
+                    </p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

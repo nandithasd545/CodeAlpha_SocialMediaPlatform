@@ -1,0 +1,167 @@
+﻿{% extends "base.html" %}
+
+{% block title %}
+Post Discussion | Connectly
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8">
+
+        <a
+            href="{% url 'core:home' %}"
+            class="btn btn-outline-dark mb-3"
+        >
+            Back to feed
+        </a>
+
+        <div class="card content-card mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h4 class="fw-bold">
+                            {{ post.author.profile.public_name }}
+                        </h4>
+
+                        <p class="text-muted">
+                            @{{ post.author.username }} - {{ post.created_at|timesince }} ago
+                        </p>
+                    </div>
+
+                    {% if request.user == post.author %}
+                        <a
+                            href="{% url 'posts:edit_post' post.id %}"
+                            class="btn btn-sm btn-outline-dark"
+                        >
+                            Edit
+                        </a>
+                    {% endif %}
+                </div>
+
+                <p>
+                    {{ post.content|linebreaksbr }}
+                </p>
+
+                {% if post.image %}
+                    <img
+                        src="{{ post.image.url }}"
+                        class="img-fluid rounded mb-3 post-image"
+                        alt="Post image"
+                    >
+                {% endif %}
+
+                <div class="d-flex align-items-center gap-3 border-top pt-3 mt-3">
+                    <form
+                        method="post"
+                        action="{% url 'posts:toggle_like' post.id %}"
+                    >
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="next"
+                            value="{{ request.get_full_path }}"
+                        >
+
+                        <button
+                            class="btn btn-sm {% if liked_by_user %}btn-dark{% else %}btn-outline-dark{% endif %}"
+                            type="submit"
+                        >
+                            {% if liked_by_user %}
+                                Liked
+                            {% else %}
+                                Like
+                            {% endif %}
+                            - {{ likes_count }}
+                        </button>
+                    </form>
+
+                    <span class="text-muted small">
+                        {{ active_comments|length }} comments
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card content-card">
+            <div class="card-body p-4">
+                <h4 class="fw-bold">
+                    Comments
+                </h4>
+
+                {% for comment in active_comments %}
+                    <div class="bg-light rounded p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>
+                                    {{ comment.author.profile.public_name }}
+                                </strong>
+
+                                <span class="text-muted small">
+                                    @{{ comment.author.username }}
+                                </span>
+
+                                <p class="mb-0">
+                                    {{ comment.body }}
+                                </p>
+                            </div>
+
+                            {% if request.user == comment.author or request.user == post.author %}
+                                <form
+                                    method="post"
+                                    action="{% url 'posts:delete_comment' comment.id %}"
+                                >
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="next"
+                                        value="{{ request.get_full_path }}"
+                                    >
+
+                                    <button
+                                        class="btn btn-sm btn-outline-danger"
+                                        type="submit"
+                                    >
+                                        Delete
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">
+                        No comments yet.
+                    </p>
+                {% endfor %}
+
+                <form
+                    method="post"
+                    action="{% url 'posts:add_comment' post.id %}"
+                    class="mt-3"
+                >
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ request.get_full_path }}"
+                    >
+
+                    <div class="input-group">
+                        {{ comment_form.body }}
+
+                        <button
+                            class="btn btn-dark"
+                            type="submit"
+                        >
+                            Comment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

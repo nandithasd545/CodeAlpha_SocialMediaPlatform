@@ -1,0 +1,91 @@
+﻿{% extends "base.html" %}
+
+{% block title %}
+Notifications | Connectly
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="fw-bold mb-0">
+                    Notifications
+                </h2>
+
+                <p class="text-muted mb-0">
+                    You have {{ unread_count }} unread notifications.
+                </p>
+            </div>
+
+            {% if unread_count > 0 %}
+                <a
+                    href="{% url 'core:mark_notifications_read' %}"
+                    class="btn btn-dark"
+                >
+                    Mark all as read
+                </a>
+            {% else %}
+                <button
+                    class="btn btn-outline-secondary"
+                    disabled
+                >
+                    All read
+                </button>
+            {% endif %}
+        </div>
+
+        {% for notification in notifications %}
+            <div class="card content-card mb-3 {% if not notification.is_read %}notification-unread{% endif %}">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="mb-1">
+                                {{ notification.message }}
+                            </p>
+
+                            <p class="text-muted small mb-2">
+                                {{ notification.created_at|timesince }} ago
+                            </p>
+                        </div>
+
+                        {% if not notification.is_read %}
+                            <span class="badge bg-dark">
+                                NEW
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if notification.post %}
+                        <a
+                            href="{% url 'posts:post_detail' notification.post.id %}"
+                            class="btn btn-sm btn-dark"
+                        >
+                            View post
+                        </a>
+                    {% else %}
+                        <a
+                            href="{% url 'accounts:profile_detail' notification.actor.username %}"
+                            class="btn btn-sm btn-dark"
+                        >
+                            View profile
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="card content-card">
+                <div class="card-body p-4 text-center">
+                    <h5 class="fw-bold">
+                        No notifications yet
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Likes, comments and follows will appear here.
+                    </p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
